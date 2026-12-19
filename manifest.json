@@ -9,12 +9,15 @@
   "scope_extensions": [],
   "start_url": "./index.html",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": ["window-controls-overlay", "tabbed", "standalone"],
   "launch_handler": {
     "client_mode": "focus-existing"
   },
   "edge_side_panel": {
     "preferred_width": 400
+  },
+  "note_taking": {
+    "new_note_url": "./index.html?cmd=new%20note"
   },
   "orientation": "any",
   "background_color": "#05070a",
