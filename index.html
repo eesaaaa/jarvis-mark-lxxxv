@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether HUD // Voice Assistant</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00e5ff" />
+  <style>
+    :root {
+      --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.35);
+      --bg: #05070a;
+      --panel: #0a0f18;
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+
+    body.theme-gold {
+      --accent: #f5b942;
+      --accent-glow: rgba(245, 185, 66, 0.35);
+    }
+
+    body.theme-stealth {
+      --accent: #a78bfa;
+      --accent-glow: rgba(167, 139, 250, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0d1522 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05070a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      color: #05070a;
+      opacity: 0.9;
+    }
+
+    .core-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0 22px;
+    }
+
+    .core-ring {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 28px var(--accent-glow), inset 0 0 28px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      animation: spinSlow 14s linear infinite;
+    }
+
+    .core-ring::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed var(--accent);
+      opacity: 0.65;
+    }
+
+    .core-inner {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+      box-shadow: 0 0 22px var(--accent);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    .core-ring.listening {
+      animation: spinFast 2.5s linear infinite;
+      box-shadow: 0 0 46px var(--accent), inset 0 0 36px var(--accent);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    #statusText {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .themes {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .chat-box {
+      width: 100%;
+      max-width: 680px;
+      flex: 1;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: rgba(10, 15, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      max-width: 86%;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: rgba(0, 229, 255, 0.07);
+      border: 1px solid var(--accent-glow);
+      color: #f8fafc;
+    }
+
+    .input-row {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-card h2 {
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .modal-card p {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .modal-card input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #05070a;
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .modal-card .full {
+      width: 100%;
+      margin-bottom: 8px;
+      display: block;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">AETHER HUD</div>
+    <div class="top-actions">
+      <button onclick="openProModal()">Upgrade Pro</button>
+      <button onclick="openSettingsModal()">Settings</button>
+    </div>
+  </header>
+
+  <div class="core-wrap">
+    <div id="coreRing" class="core-ring" onclick="toggleVoice()" title="Tap to Speak">
+      <div class="core-inner"></div>
+    </div>
+    <div id="statusText">Tap Core to Speak</div>
+  </div>
+
+  <div class="themes">
+    <button onclick="setTheme('cyan')">Cyan (Free)</button>
+    <button onclick="requirePro(() => setTheme('gold'))">Gold (Pro)</button>
+    <button onclick="requirePro(() => setTheme('stealth'))">Stealth (Pro)</button>
+  </div>
+
+  <div id="chatBox" class="chat-box">
+    <div class="msg ai">Aether HUD online. Tap the core to speak, or type a command below. Add your Gemini API key in Settings for full AI responses.</div>
+  </div>
+
+  <div class="input-row">
+    <input id="cmdInput" type="text" placeholder="Ask Aether HUD anything..." onkeydown="if(event.key==='Enter') handleSend()" />
+    <button class="btn-primary" onclick="handleSend()">Send</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-card">
+      <h2>Settings</h2>
+      <p>Your Gemini API key stays strictly inside your browser's local storage.</p>
+      <input id="apiKeyInput" type="password" placeholder="Paste Gemini API Key (AIza...)" />
+      <button class="btn-primary full" onclick="saveSettings()">Save API Key</button>
+      <button class="full" onclick="clearHistory()">Clear Chat History</button>
+      <button class="full" style="border:none; color:#64748b;" onclick="closeModal('settingsModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- Upgrade to Pro Modal -->
+  <div id="proModal" class="modal">
+    <div class="modal-card">
+      <h2>Aether HUD Pro</h2>
+      <p>Unlock Gold &amp; Stealth themes and future Pro upgrades with a one-time license key.</p>
+      <a id="buyProBtn" class="btn-primary full" href="https://gumroad.com" target="_blank" rel="noopener">
+        Buy Pro License ($4.99)
+      </a>
+      <input id="licenseInput" type="text" placeholder="Paste Gumroad License Key" />
+      <button class="full" onclick="verifyProKey()">Activate License</button>
+      <p id="proStatus" style="margin-top:8px; margin-bottom:4px;"></p>
+      <button class="full" style="border:none; color:#64748b;" onclick="closeModal('proModal')">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Replace with your real Gumroad product_id after creating the product
+    const GUMROAD_PRODUCT_ID = "YOUR_PRODUCT_ID_HERE";
+
+    const coreRing = document.getElementById("coreRing");
+    const statusText = document.getElementById("statusText");
+    const chatBox = document.getElementById("chatBox");
+    const cmdInput = document.getElementById("cmdInput");
+
+    let recognition = null;
+    let isListening = false;
+
+    // Load saved theme and API key
+    const savedTheme = localStorage.getItem("aether_theme") || "cyan";
+    setTheme(savedTheme, true);
+    document.getElementById("apiKeyInput").value = localStorage.getItem("aether_api_key") || "";
+
+    function openSettingsModal() {
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function openProModal() {
+      document.getElementById("proModal").style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function saveSettings() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("aether_api_key", key);
+      addMessage("API key saved locally.", "ai");
+      closeModal("settingsModal");
+    }
+
+    function clearHistory() {
+      chatBox.innerHTML = "";
+      addMessage("Chat history cleared.", "ai");
+      closeModal("settingsModal");
+    }
+
+    function isProUser() {
+      return localStorage.getItem("aether_pro") === "true";
+    }
+
+    function requirePro(callback) {
+      if (isProUser()) {
+        callback();
+      } else {
+        openProModal();
+      }
+    }
+
+    function setTheme(name, skipSave = false) {
+      document.body.classList.remove("theme-gold", "theme-stealth");
+      if (name === "gold") document.body.classList.add("theme-gold");
+      if (name === "stealth") document.body.classList.add("theme-stealth");
+      if (!skipSave) localStorage.setItem("aether_theme", name);
+    }
+
+    async function verifyProKey() {
+      const key = document.getElementById("licenseInput").value.trim();
+      const status = document.getElementById("proStatus");
+      if (!key) {
+        status.style.color = "#f87171";
+        status.textContent = "Please paste your license key first.";
+        return;
+      }
+
+      status.style.color = "#94a3b8";
+      status.textContent = "Verifying...";
+      try {
+        const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            product_id: GUMROAD_PRODUCT_ID,
+            license_key: key
+          })
+        });
+        const data = await res.json();
+
+        if (data.success && !data.purchase.refunded && !data.purchase.chargebacked) {
+          localStorage.setItem("aether_pro", "true");
+          status.style.color = "#4ade80";
+          status.textContent = "Pro activated! All themes unlocked.";
+          setTimeout(() => closeModal("proModal"), 1200);
+        } else {
+          status.style.color = "#f87171";
+          status.textContent = "Invalid or refunded license key.";
+        }
+      } catch (err) {
+        status.style.color = "#f87171";
+        status.textContent = "Network error. Check your connection.";
+      }
+    }
+
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.0;
+      utter.pitch = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        addMessage("Voice input is not supported in this browser. Please type your command.", "ai");
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        coreRing.classList.add("listening");
+        statusText.textContent = "Listening...";
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        processCommand(transcript);
+      };
+
+      recognition.onerror = () => {
+        statusText.textContent = "Mic Error - Try Again";
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        coreRing.classList.remove("listening");
+        if (statusText.textContent === "Listening...") {
+          statusText.textContent = "Tap Core to Speak";
+        }
+      };
+
+      recognition.start();
+    }
+
+    function handleSend() {
+      const text = cmdInput.value.trim();
+      if (!text) return;
+      cmdInput.value = "";
+      processCommand(text);
+    }
+
+    async function processCommand(text) {
+      addMessage(text, "user");
+      const lower = text.toLowerCase();
+
+      // Built-in instant offline commands
+      if (lower.includes("time")) {
+        const reply = "The current time is " + new Date().toLocaleTimeString();
+        addMessage(reply, "ai");
+        speak(reply);
+        return;
+      }
+      if (lower.includes("date")) {
+        const reply = "Today is " + new Date().toDateString();
+        addMessage(reply, "ai");
+        speak(reply);
+        return;
+      }
+
+      const apiKey = localStorage.getItem("aether_api_key");
+      if (!apiKey) {
+        const fallback = "I heard: \"" + text + "\". Add a Gemini API key in Settings to enable full AI replies.";
+        addMessage(fallback, "ai");
+        speak(fallback);
+        return;
+      }
+
+      statusText.textContent = "Thinking...";
+      try {
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: "You are Aether HUD, a concise, helpful sci-fi voice assistant. Reply in 1 to 3 short sentences. User says: " + text
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from Gemini.";
+        addMessage(reply, "ai");
+        speak(reply);
+      } catch (err) {
+        addMessage("Connection error while reaching Gemini API.", "ai");
+      } finally {
+        statusText.textContent = "Tap Core to Speak";
+      }
+    }
+
+    // Register Service Worker for PWA installability
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
