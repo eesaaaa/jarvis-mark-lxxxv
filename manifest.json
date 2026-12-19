@@ -11,7 +11,7 @@
   "icons": [
     {
       "src": "icon-512.png",
-      "sizes": "1378x803",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
@@ -19,7 +19,7 @@
   "screenshots": [
     {
       "src": "screenshot-desktop.png",
-      "sizes": "1280x720",
+      "sizes": "1378x803",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Aether HUD Desktop View"
