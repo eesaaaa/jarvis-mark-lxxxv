@@ -8,6 +8,9 @@
   "orientation": "any",
   "background_color": "#05070a",
   "theme_color": "#00e5ff",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "related_applications": [],
   "icons": [
     {
       "src": "icon-512.png",
@@ -23,6 +26,13 @@
       "type": "image/png",
       "form_factor": "wide",
       "label": "Aether HUD Desktop View"
+    },
+    {
+      "src": "screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Aether HUD Mobile View"
     }
   ]
 }
