@@ -4,7 +4,9 @@
   "short_name": "Aether HUD",
   "description": "A sci-fi voice-activated AI assistant HUD with customizable themes, voice input/output, and Gemini API support.",
   "lang": "en-US",
+  "dir": "ltr",
   "scope": "/jarvis-mark-lxxxv/",
+  "scope_extensions": [],
   "start_url": "./index.html",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
@@ -20,6 +22,21 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Aether HUD",
+      "short_name": "Assistant",
+      "description": "Launch the voice assistant interface",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "screenshots": [
