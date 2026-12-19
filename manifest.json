@@ -13,12 +13,38 @@
   "launch_handler": {
     "client_mode": "focus-existing"
   },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
   "orientation": "any",
   "background_color": "#05070a",
   "theme_color": "#00e5ff",
   "categories": ["productivity", "utilities"],
   "prefer_related_applications": false,
   "related_applications": [],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+aether",
+      "url": "./index.html?cmd=%s"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "text/plain": [".txt", ".md"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "icon-512.png",
