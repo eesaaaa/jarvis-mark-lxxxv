@@ -6,18 +6,11 @@
   "lang": "en-US",
   "dir": "ltr",
   "scope": "/jarvis-mark-lxxxv/",
-  "scope_extensions": [],
   "start_url": "./index.html",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "tabbed", "standalone"],
+  "display_override": ["window-controls-overlay", "standalone"],
   "launch_handler": {
     "client_mode": "focus-existing"
-  },
-  "edge_side_panel": {
-    "preferred_width": 400
-  },
-  "note_taking": {
-    "new_note_url": "./index.html?cmd=new%20note"
   },
   "orientation": "any",
   "background_color": "#05070a",
@@ -25,29 +18,6 @@
   "categories": ["productivity", "utilities"],
   "prefer_related_applications": false,
   "related_applications": [],
-  "share_target": {
-    "action": "./index.html",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  },
-  "protocol_handlers": [
-    {
-      "protocol": "web+aether",
-      "url": "./index.html?cmd=%s"
-    }
-  ],
-  "file_handlers": [
-    {
-      "action": "./index.html",
-      "accept": {
-        "text/plain": [".txt", ".md"]
-      }
-    }
-  ],
   "icons": [
     {
       "src": "icon-512.png",
